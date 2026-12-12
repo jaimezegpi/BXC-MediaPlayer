@@ -120,6 +120,7 @@ cp platforms/android/app/build/outputs/apk/release/app-release.apk dist/BXC-Medi
    - `BXC_KEYSTORE_BASE64` — el `.jks` en base64 (`base64 -w0 bxc-mediaplayer-release.jks`)
    - `BXC_KEYSTORE_PASSWORD` — contraseña del keystore y de la clave
    - `BXC_KEY_ALIAS` — `bxcmediaplayer`
+   - Variable de repositorio (no secret) `BXC_RELEASE_CI` = `true` para activar el workflow; sin ella no se ejecuta.
 
 Las apps instaladas detectan la nueva versión en su chequeo diario o en *Settings → Actualizaciones*.
 
