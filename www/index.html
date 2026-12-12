@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  BXC-MediaPlayer
+  Creado por BXC Jaime A. Zegpi B.
+-->
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com; frame-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#000000">
+    <meta name="author" content="BXC Jaime A. Zegpi B.">
+    <title>BXC-MediaPlayer</title>
+    <link rel="stylesheet" href="css/core/fonts.css">
+    <link rel="stylesheet" href="css/core/tokens.css">
+    <link rel="stylesheet" href="css/core/base.css">
+    <link rel="stylesheet" href="css/components/components.css">
+    <link rel="stylesheet" href="css/layouts/shell.css">
+    <link rel="stylesheet" href="css/views/views.css">
+    <link rel="stylesheet" href="css/themes/effects.css">
+</head>
+<body>
+    <div id="bg-layer" aria-hidden="true"></div>
+    <div id="fx-layer" aria-hidden="true"></div>
+
+    <div id="boot" class="boot">
+        <div class="boot__frame">
+            <div class="boot__brand">[ BXC-MediaPlayer ]</div>
+            <div class="boot__line"><span></span></div>
+            <div class="boot__msg" id="boot-msg">INITIALIZING CORE…</div>
+            <div class="boot__author">Creado por BXC Jaime A. Zegpi B.</div>
+        </div>
+    </div>
+
+    <div id="app" class="app" hidden>
+        <header class="topbar" id="topbar"></header>
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main" id="main" tabindex="-1"></main>
+        <div class="miniplayer-slot" id="miniplayer"></div>
+        <footer class="infobar" id="infobar"></footer>
+        <nav class="bottomnav" id="bottomnav"></nav>
+        <div class="hintbar" id="hintbar"></div>
+    </div>
+
+    <div id="overlay-root"></div>
+    <div id="toast-root" aria-live="polite"></div>
+
+    <script src="cordova.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

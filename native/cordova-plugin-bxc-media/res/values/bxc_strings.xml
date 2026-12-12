@@ -1,0 +1,15 @@
+<resources>
+  <string name="bxc_widget_compact_desc">BXC Compact · controles en una línea</string>
+  <string name="bxc_widget_standard_desc">BXC Standard · artwork, progreso y controles</string>
+  <string name="bxc_widget_extended_desc">BXC Extended · consola completa</string>
+  <string name="bxc_widget_artwork_desc">BXC Artwork · portada a pantalla completa</string>
+  <string name="bxc_widget_minimal_desc">BXC Minimal · solo texto</string>
+  <string name="bxc_widget_hud_desc">BXC HUD · estilo terminal</string>
+  <string name="bxc_widget_compact_label">BXC Compact</string>
+  <string name="bxc_widget_standard_label">BXC Standard</string>
+  <string name="bxc_widget_extended_label">BXC Extended</string>
+  <string name="bxc_widget_artwork_label">BXC Artwork</string>
+  <string name="bxc_widget_minimal_label">BXC Minimal</string>
+  <string name="bxc_widget_hud_label">BXC HUD</string>
+  <string name="bxc_perm_control_desc">Permite a otra app controlar la reproducción de BXC-MediaPlayer y leer qué suena.</string>
+</resources>

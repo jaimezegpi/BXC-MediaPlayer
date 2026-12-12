@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bxc_w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+  android:orientation="vertical" android:padding="12dp" android:background="@drawable/bxc_widget_bg">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="9sp" android:textColor="#80FFFFFF" android:letterSpacing="0.2" android:text="// BXC.HUD  SYS.AUDIO"/>
+    <TextView android:id="@+id/bxc_w_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="9sp" android:textColor="#CCFFFFFF"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/bxc_w_info" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+    <TextView android:id="@+id/bxc_w_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="9sp" android:textColor="#FFFFFFFF" android:letterSpacing="0.2"/>
+    <TextView android:id="@+id/bxc_w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="20sp" android:textColor="#FFFFFFFF" android:singleLine="true" android:ellipsize="end" />
+    <TextView android:id="@+id/bxc_w_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="12sp" android:textColor="#99FFFFFF" android:singleLine="true" android:ellipsize="end" />
+  </LinearLayout>
+  <ProgressBar android:id="@+id/bxc_w_progress" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="2dp" android:max="1000" android:progressDrawable="@drawable/bxc_progress"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+    <ImageView android:id="@+id/bxc_w_eq" android:layout_width="0dp" android:layout_weight="1" android:layout_height="16dp" android:src="@drawable/bxc_eq_bars" android:scaleType="fitStart" android:contentDescription="eq"/>
+    <ImageButton android:id="@+id/bxc_w_prev" android:layout_width="38dp" android:layout_height="38dp" android:layout_marginStart="6dp" android:background="@drawable/bxc_btn_bg" android:src="@drawable/bxc_ic_prev" android:scaleType="centerInside" android:padding="8dp" android:contentDescription="bxc_w_prev"/>
+    <ImageButton android:id="@+id/bxc_w_play" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="6dp" android:background="@drawable/bxc_btn_main_bg" android:src="@drawable/bxc_ic_play" android:scaleType="centerInside" android:padding="8dp" android:contentDescription="bxc_w_play"/>
+    <ImageButton android:id="@+id/bxc_w_next" android:layout_width="38dp" android:layout_height="38dp" android:layout_marginStart="6dp" android:background="@drawable/bxc_btn_bg" android:src="@drawable/bxc_ic_next" android:scaleType="centerInside" android:padding="8dp" android:contentDescription="bxc_w_next"/>
+  </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- BXC-MediaPlayer icon · Creado por BXC Jaime A. Zegpi B. -->
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#000"/>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <circle cx="256" cy="256" r="190" fill="url(#glow)"/>
+  <g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="square">
+    <path d="M70 150V70h80M442 150V70h-80M70 362v80h80M442 362v80h-80"/>
+  </g>
+  <circle cx="256" cy="256" r="132" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+  <circle cx="256" cy="256" r="104" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2" stroke-dasharray="6 10"/>
+  <path d="M224 186v140l112-70z" fill="#fff"/>
+  <g stroke="#fff" stroke-width="6" stroke-opacity=".7">
+    <path d="M100 256h30M382 256h30"/>
+  </g>
+  <g fill="#fff" fill-opacity=".85">
+    <rect x="196" y="402" width="6" height="22"/><rect x="208" y="396" width="6" height="28"/><rect x="220" y="406" width="6" height="18"/>
+    <rect x="232" y="392" width="6" height="32"/><rect x="244" y="400" width="6" height="24"/><rect x="256" y="388" width="6" height="36"/>
+    <rect x="268" y="398" width="6" height="26"/><rect x="280" y="394" width="6" height="30"/><rect x="292" y="404" width="6" height="20"/>
+    <rect x="304" y="398" width="6" height="26"/><rect x="316" y="408" width="6" height="16"/>
+  </g>
+</svg>

@@ -1,0 +1,81 @@
+# BXC-MediaPlayer — Creado por BXC Jaime A. Zegpi B.
+# Builds the signed release APK and publishes it to GitHub Releases when a tag v* is pushed.
+# The in-app updater reads releases/latest and installs the attached .apk.
+# Required repository secrets: BXC_KEYSTORE_BASE64, BXC_KEYSTORE_PASSWORD, BXC_KEY_ALIAS
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Install Cordova and dependencies
+        run: |
+          npm i -g cordova@12
+          npm install
+          cordova prepare android
+
+      - name: Check version matches tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          V=$(grep -oP '<widget[^>]*\sversion="\K[^"]+' config.xml)
+          T="${GITHUB_REF_NAME#v}"
+          if [ "$V" != "$T" ]; then echo "config.xml version $V != tag $T"; exit 1; fi
+
+      - name: Prepare signing
+        env:
+          KS_B64: ${{ secrets.BXC_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.BXC_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.BXC_KEY_ALIAS }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          node -e "require('fs').writeFileSync('build.json', JSON.stringify({android:{release:{keystore:process.env.RUNNER_TEMP+'/release.jks',storePassword:process.env.KS_PASS,alias:process.env.KS_ALIAS,password:process.env.KS_PASS,keystoreType:'jks',packageType:'apk'}}}))"
+
+      - name: Build release APK
+        run: |
+          cordova build android --release -- --packageType=apk
+          mkdir -p dist
+          cp platforms/android/app/build/outputs/apk/release/app-release.apk dist/BXC-MediaPlayer.apk
+          rm -f build.json "$RUNNER_TEMP/release.jks"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: BXC-MediaPlayer ${{ github.ref_name }}
+          files: dist/BXC-MediaPlayer.apk
+          body: |
+            BXC-MediaPlayer ${{ github.ref_name }} — Creado por BXC Jaime A. Zegpi B.
+            Instala o actualiza descargando BXC-MediaPlayer.apk.
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BXC-MediaPlayer-apk
+          path: dist/BXC-MediaPlayer.apk

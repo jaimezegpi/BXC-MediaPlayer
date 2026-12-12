@@ -1,0 +1,38 @@
+{
+  "name": "cl.bxc.mediaplayer",
+  "displayName": "BXC-MediaPlayer",
+  "version": "1.0.0",
+  "description": "BXC-MediaPlayer — reproductor local de música y video para Android (Apache Cordova). Creado por BXC Jaime A. Zegpi B.",
+  "scripts": {
+    "icons": "npm i --no-save @resvg/resvg-js@2 && node tools/gen-icons.js",
+    "prepare:android": "cordova prepare android",
+    "build:debug": "cordova build android",
+    "build:release": "cordova build android --release -- --packageType=apk",
+    "refresh-plugin": "bash scripts/refresh-plugin.sh"
+  },
+  "keywords": [
+    "ecosystem:cordova",
+    "media-player",
+    "android",
+    "bxc"
+  ],
+  "author": "BXC Jaime A. Zegpi B.",
+  "license": "SEE LICENSE IN LICENSE",
+  "devDependencies": {
+    "cordova-android": "^13.0.0",
+    "cordova-plugin-bxc-media": "file:native/cordova-plugin-bxc-media"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ],
+    "plugins": {
+      "cordova-plugin-bxc-media": {}
+    }
+  },
+  "homepage": "https://github.com/jaimezegpi/BXC-MediaPlayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jaimezegpi/BXC-MediaPlayer.git"
+  }
+}

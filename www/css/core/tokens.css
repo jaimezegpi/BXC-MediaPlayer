@@ -1,0 +1,59 @@
+/*
+ * BXC design tokens. Themes override these custom properties at runtime
+ * (js/themes/themes.js). Everything in the UI reads from here.
+ */
+:root {
+    /* colour */
+    --bg: #000000;
+    --bg-2: #050505;
+    --panel: rgba(255, 255, 255, 0.025);
+    --panel-2: rgba(255, 255, 255, 0.05);
+    --fg: #f2f2f2;
+    --fg-2: rgba(242, 242, 242, 0.64);
+    --fg-3: rgba(242, 242, 242, 0.38);
+    --line: rgba(255, 255, 255, 0.16);
+    --line-2: rgba(255, 255, 255, 0.30);
+    --line-strong: rgba(255, 255, 255, 0.85);
+    --accent: #ffffff;
+    --accent-ink: #000000;
+    --viz: #ffffff;
+    --indicator: #ffffff;
+    --danger: #ff5a5a;
+    --ok: #9dffb0;
+    --glow-color: rgba(255, 255, 255, 0.45);
+    --glow: 0 0 10px var(--glow-color);
+    --glow-strength: 1;
+    --ui-opacity: 1;
+
+    /* type */
+    --font: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'Droid Sans Mono', monospace;
+    --font-scale: 1;
+    --font-weight: 400;
+    --tracking: 0.06em;
+    --fs-xs: calc(10px * var(--font-scale));
+    --fs-s: calc(12px * var(--font-scale));
+    --fs-m: calc(14px * var(--font-scale));
+    --fs-l: calc(18px * var(--font-scale));
+    --fs-xl: calc(26px * var(--font-scale));
+    --fs-xxl: calc(40px * var(--font-scale));
+
+    /* geometry */
+    --gap: 12px;
+    --gap-l: 20px;
+    --radius: 2px;
+    --hair: 1px;
+    --bracket: 14px;
+    --topbar-h: 56px;
+    --bottomnav-h: 64px;
+    --sidebar-w: 300px;
+    --tap: 44px;
+
+    /* motion */
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --t-fast: 120ms;
+    --t-med: 220ms;
+
+    /* safe areas */
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+}

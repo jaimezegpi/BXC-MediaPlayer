@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  cordova-plugin-bxc-media
+  Native engine of BXC-MediaPlayer: Media3 ExoPlayer + MediaSessionService,
+  audio effects, PCM analysis, SAF / MediaStore access, widgets and the
+  integration SDK surface.
+  BXC-MediaPlayer — Creado por BXC Jaime A. Zegpi B.
+-->
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        id="cordova-plugin-bxc-media" version="1.0.0">
+    <name>BXC Media</name>
+    <description>Native media engine for BXC-MediaPlayer</description>
+    <author>BXC Jaime A. Zegpi B.</author>
+    <license>Proprietary</license>
+    <engines>
+        <engine name="cordova-android" version=">=12.0.0"/>
+    </engines>
+
+    <js-module src="www/bxcmedia.js" name="BxcMedia">
+        <clobbers target="BxcMedia"/>
+    </js-module>
+
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="BxcMedia">
+                <param name="android-package" value="cl.bxc.mediaplayer.media.BxcMediaPlugin"/>
+                <param name="onload" value="true"/>
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+            <uses-permission android:name="android.permission.WAKE_LOCK"/>
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+            <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+            <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+            <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+            <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+            <permission android:name="cl.bxc.mediaplayer.permission.CONTROL"
+                        android:label="Controlar BXC-MediaPlayer"
+                        android:description="@string/bxc_perm_control_desc"
+                        android:protectionLevel="dangerous"/>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application/activity[@android:name='MainActivity']">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="bxcmedia"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:mimeType="audio/*"/>
+                <data android:mimeType="video/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="audio/*"/>
+                <data android:mimeType="video/*"/>
+            </intent-filter>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <service android:name="cl.bxc.mediaplayer.media.PlaybackService"
+                     android:exported="true"
+                     android:foregroundServiceType="mediaPlayback">
+                <intent-filter>
+                    <action android:name="androidx.media3.session.MediaSessionService"/>
+                    <action android:name="android.media.browse.MediaBrowserService"/>
+                </intent-filter>
+            </service>
+            <receiver android:name="androidx.media3.session.MediaButtonReceiver" android:exported="true">
+                <intent-filter>
+                    <action android:name="android.intent.action.MEDIA_BUTTON"/>
+                </intent-filter>
+            </receiver>
+            <activity android:name="cl.bxc.mediaplayer.media.VideoActivity"
+                      android:exported="false"
+                      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+                      android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"/>
+            <receiver android:name="cl.bxc.mediaplayer.media.ControlReceiver"
+                      android:exported="true"
+                      android:permission="cl.bxc.mediaplayer.permission.CONTROL">
+                <intent-filter>
+                    <action android:name="cl.bxc.mediaplayer.action.PLAY"/>
+                    <action android:name="cl.bxc.mediaplayer.action.PAUSE"/>
+                    <action android:name="cl.bxc.mediaplayer.action.TOGGLE"/>
+                    <action android:name="cl.bxc.mediaplayer.action.NEXT"/>
+                    <action android:name="cl.bxc.mediaplayer.action.PREVIOUS"/>
+                    <action android:name="cl.bxc.mediaplayer.action.STOP"/>
+                    <action android:name="cl.bxc.mediaplayer.action.SEEK"/>
+                </intent-filter>
+            </receiver>
+            <provider android:name="cl.bxc.mediaplayer.media.StateProvider"
+                      android:authorities="${applicationId}.state"
+                      android:exported="true"
+                      android:readPermission="cl.bxc.mediaplayer.permission.CONTROL"/>
+            <provider android:name="cl.bxc.mediaplayer.media.BxcFileProvider"
+                      android:authorities="${applicationId}.bxc.fileprovider"
+                      android:exported="false"
+                      android:grantUriPermissions="true">
+                <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/bxc_file_paths"/>
+            </provider>
+            <receiver android:name="cl.bxc.mediaplayer.media.WidgetCompact" android:exported="false" android:label="@string/bxc_widget_compact_label">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/bxc_widget_compact_info"/>
+            </receiver>
+            <receiver android:name="cl.bxc.mediaplayer.media.WidgetStandard" android:exported="false" android:label="@string/bxc_widget_standard_label">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/bxc_widget_standard_info"/>
+            </receiver>
+            <receiver android:name="cl.bxc.mediaplayer.media.WidgetExtended" android:exported="false" android:label="@string/bxc_widget_extended_label">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/bxc_widget_extended_info"/>
+            </receiver>
+            <receiver android:name="cl.bxc.mediaplayer.media.WidgetArtwork" android:exported="false" android:label="@string/bxc_widget_artwork_label">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/bxc_widget_artwork_info"/>
+            </receiver>
+            <receiver android:name="cl.bxc.mediaplayer.media.WidgetMinimal" android:exported="false" android:label="@string/bxc_widget_minimal_label">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/bxc_widget_minimal_info"/>
+            </receiver>
+            <receiver android:name="cl.bxc.mediaplayer.media.WidgetHud" android:exported="false" android:label="@string/bxc_widget_hud_label">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/bxc_widget_hud_info"/>
+            </receiver>
+        </config-file>
+
+        <framework src="androidx.media3:media3-exoplayer:1.4.1"/>
+        <framework src="androidx.media3:media3-session:1.4.1"/>
+        <framework src="androidx.media3:media3-ui:1.4.1"/>
+        <framework src="androidx.webkit:webkit:1.6.0"/>
+        <framework src="androidx.core:core:1.13.1"/>
+        <framework src="org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22"/>
+        <framework src="org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22"/>
+
+        <source-file src="src/android/BxcMediaPlugin.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/PlaybackService.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/PcmTapSink.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/BalanceProcessor.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/AudioFx.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/StateStore.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/MediaScanner.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/VideoActivity.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/ControlReceiver.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/StateProvider.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/BxcFileProvider.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/Res.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/WidgetUpdater.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/BxcWidget.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/WidgetCompact.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/WidgetStandard.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/WidgetExtended.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/WidgetArtwork.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/WidgetMinimal.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/WidgetHud.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+
+        <resource-file src="res/drawable/bxc_art_frame.xml" target="res/drawable/bxc_art_frame.xml"/>
+        <resource-file src="res/drawable/bxc_art_placeholder.xml" target="res/drawable/bxc_art_placeholder.xml"/>
+        <resource-file src="res/drawable/bxc_btn_bg.xml" target="res/drawable/bxc_btn_bg.xml"/>
+        <resource-file src="res/drawable/bxc_btn_main_bg.xml" target="res/drawable/bxc_btn_main_bg.xml"/>
+        <resource-file src="res/drawable/bxc_divider.xml" target="res/drawable/bxc_divider.xml"/>
+        <resource-file src="res/drawable/bxc_eq_bars.xml" target="res/drawable/bxc_eq_bars.xml"/>
+        <resource-file src="res/drawable/bxc_ic_next.xml" target="res/drawable/bxc_ic_next.xml"/>
+        <resource-file src="res/drawable/bxc_ic_pause.xml" target="res/drawable/bxc_ic_pause.xml"/>
+        <resource-file src="res/drawable/bxc_ic_play.xml" target="res/drawable/bxc_ic_play.xml"/>
+        <resource-file src="res/drawable/bxc_ic_prev.xml" target="res/drawable/bxc_ic_prev.xml"/>
+        <resource-file src="res/drawable/bxc_progress.xml" target="res/drawable/bxc_progress.xml"/>
+        <resource-file src="res/drawable/bxc_widget_bg.xml" target="res/drawable/bxc_widget_bg.xml"/>
+        <resource-file src="res/drawable/media3_notification_small_icon.xml" target="res/drawable/media3_notification_small_icon.xml"/>
+        <resource-file src="res/layout/bxc_widget_artwork.xml" target="res/layout/bxc_widget_artwork.xml"/>
+        <resource-file src="res/layout/bxc_widget_compact.xml" target="res/layout/bxc_widget_compact.xml"/>
+        <resource-file src="res/layout/bxc_widget_extended.xml" target="res/layout/bxc_widget_extended.xml"/>
+        <resource-file src="res/layout/bxc_widget_hud.xml" target="res/layout/bxc_widget_hud.xml"/>
+        <resource-file src="res/layout/bxc_widget_minimal.xml" target="res/layout/bxc_widget_minimal.xml"/>
+        <resource-file src="res/layout/bxc_widget_standard.xml" target="res/layout/bxc_widget_standard.xml"/>
+        <resource-file src="res/xml/bxc_file_paths.xml" target="res/xml/bxc_file_paths.xml"/>
+        <resource-file src="res/xml/bxc_widget_artwork_info.xml" target="res/xml/bxc_widget_artwork_info.xml"/>
+        <resource-file src="res/xml/bxc_widget_compact_info.xml" target="res/xml/bxc_widget_compact_info.xml"/>
+        <resource-file src="res/xml/bxc_widget_extended_info.xml" target="res/xml/bxc_widget_extended_info.xml"/>
+        <resource-file src="res/xml/bxc_widget_hud_info.xml" target="res/xml/bxc_widget_hud_info.xml"/>
+        <resource-file src="res/xml/bxc_widget_minimal_info.xml" target="res/xml/bxc_widget_minimal_info.xml"/>
+        <resource-file src="res/xml/bxc_widget_standard_info.xml" target="res/xml/bxc_widget_standard_info.xml"/>
+        <resource-file src="res/values/bxc_strings.xml" target="res/values/bxc_strings.xml"/>
+    </platform>
+</plugin>

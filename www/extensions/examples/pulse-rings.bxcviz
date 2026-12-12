@@ -1,0 +1,38 @@
+{
+  "bxcPlugin": 1,
+  "type": "visualizer",
+  "id": "com.bxc.example.pulserings",
+  "name": "Pulse Rings (ejemplo SDK)",
+  "author": "BXC Jaime A. Zegpi B.",
+  "version": "1.0.0",
+  "api": "1",
+  "license": "MIT",
+  "description": "Plugin de ejemplo del BXC Visualizer SDK: anillos que laten con los graves y un arco de espectro.",
+  "settings": [
+    {
+      "key": "rings",
+      "label": "Anillos",
+      "type": "range",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "key": "spin",
+      "label": "Giro",
+      "type": "range",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.6
+    },
+    {
+      "key": "arc",
+      "label": "Arco de espectro",
+      "type": "bool",
+      "default": true
+    }
+  ],
+  "code": "// Pulse Rings — example plugin for the BXC Visualizer SDK (API 1).\n// Runs inside a sandboxed iframe. Only `bxc` is available (no network, no storage).\nbxc.register({\n  init(ctx, env) {\n    return { rot: 0, pulse: 0 };\n  },\n  render(ctx, f, env, st) {\n    const { w, h, dpr, color, settings } = env;\n    const TAU = bxc.util.TAU;\n    ctx.fillStyle = 'rgba(0,0,0,0.25)';\n    ctx.fillRect(0, 0, w, h);\n    st.rot += 0.01 * settings.spin * (1 + f.mid);\n    if (f.beat) st.pulse = 1;\n    st.pulse *= 0.9;\n    const cx = w / 2, cy = h / 2, m = Math.min(w, h);\n    ctx.strokeStyle = color;\n    for (let i = 0; i < settings.rings; i++) {\n      const k = (i + 1) / settings.rings;\n      const v = bxc.util.avg(f.bands, Math.floor(k * 56), Math.floor(k * 56) + 8);\n      ctx.globalAlpha = 0.2 + v * 0.8;\n      ctx.lineWidth = (1 + v * 3 + st.pulse * 2) * dpr;\n      ctx.beginPath();\n      ctx.arc(cx, cy, k * m * 0.42 * (1 + st.pulse * 0.06), st.rot * (i % 2 ? 1 : -1), st.rot * (i % 2 ? 1 : -1) + TAU * (0.35 + v * 0.65));\n      ctx.stroke();\n    }\n    if (settings.arc) {\n      ctx.globalAlpha = 1;\n      ctx.lineWidth = 2 * dpr;\n      ctx.beginPath();\n      for (let i = 0; i < 64; i++) {\n        const a = Math.PI + (i / 63) * Math.PI;\n        const r = m * 0.12 + f.bands[i] * m * 0.12;\n        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;\n        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);\n      }\n      ctx.stroke();\n    }\n    ctx.globalAlpha = 1;\n  }\n});\n"
+}

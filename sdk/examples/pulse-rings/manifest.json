@@ -1,0 +1,17 @@
+{
+  "bxcPlugin": 1,
+  "type": "visualizer",
+  "id": "com.bxc.example.pulserings",
+  "name": "Pulse Rings (ejemplo SDK)",
+  "author": "BXC Jaime A. Zegpi B.",
+  "version": "1.0.0",
+  "api": "1",
+  "license": "MIT",
+  "description": "Plugin de ejemplo del BXC Visualizer SDK: anillos que laten con los graves y un arco de espectro.",
+  "settings": [
+    { "key": "rings", "label": "Anillos", "type": "range", "min": 2, "max": 12, "step": 1, "default": 6 },
+    { "key": "spin", "label": "Giro", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 0.6 },
+    { "key": "arc", "label": "Arco de espectro", "type": "bool", "default": true }
+  ],
+  "main": "plugin.js"
+}

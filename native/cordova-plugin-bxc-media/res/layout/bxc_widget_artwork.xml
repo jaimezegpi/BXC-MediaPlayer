@@ -1,0 +1,10 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bxc_w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bxc_widget_bg" android:padding="1dp">
+  <ImageView android:id="@+id/bxc_w_art" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:src="@drawable/bxc_art_placeholder" android:contentDescription="artwork"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="horizontal" android:gravity="center_vertical" android:background="#B3000000" android:padding="8dp">
+    <LinearLayout android:id="@+id/bxc_w_info" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+      <TextView android:id="@+id/bxc_w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="13sp" android:textColor="#FFFFFFFF" android:singleLine="true" android:ellipsize="end" />
+      <TextView android:id="@+id/bxc_w_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textSize="10sp" android:textColor="#99FFFFFF" android:singleLine="true" android:ellipsize="end" />
+    </LinearLayout>
+    <ImageButton android:id="@+id/bxc_w_play" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/bxc_btn_main_bg" android:src="@drawable/bxc_ic_play" android:scaleType="centerInside" android:padding="8dp" android:contentDescription="bxc_w_play"/>
+  </LinearLayout>
+</FrameLayout>

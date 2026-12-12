@@ -1,0 +1,13 @@
+BXC-MediaPlayer
+Copyright (c) 2026 BXC Jaime A. Zegpi B.
+All rights reserved.
+
+Creado por BXC Jaime A. Zegpi B.
+
+This software and its source code are the property of BXC Jaime A. Zegpi B.
+No license is granted to copy, modify, distribute or sublicense this software
+except with the explicit written permission of the author.
+
+Third-party components keep their own licenses (Apache Cordova, AndroidX Media3:
+Apache-2.0; JetBrains Mono, IBM Plex Mono, Space Mono, Share Tech Mono: SIL OFL 1.1).
+See www/assets/fonts/ and docs/CREDITS.md.
