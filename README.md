@@ -11,7 +11,7 @@ actualización automática desde GitHub Releases.
 | | |
 |---|---|
 | Paquete | `cl.bxc.mediaplayer` |
-| Versión | 1.1.0 (versionCode 10100) |
+| Versión | 1.1.1 (versionCode 10101) |
 | Android | 7.0 (API 24) o superior · target API 34 |
 | Firma | APK release firmado (APK Signature Scheme v2) |
 | Autor | BXC Jaime A. Zegpi B. |

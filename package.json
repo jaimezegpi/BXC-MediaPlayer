@@ -1,7 +1,7 @@
 {
   "name": "cl.bxc.mediaplayer",
   "displayName": "BXC-MediaPlayer",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "BXC-MediaPlayer — reproductor local de música y video para Android (Apache Cordova). Creado por BXC Jaime A. Zegpi B.",
   "scripts": {
     "icons": "npm i --no-save @resvg/resvg-js@2 && node tools/gen-icons.js",

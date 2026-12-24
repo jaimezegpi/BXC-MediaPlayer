@@ -1,4 +1,4 @@
-# Pruebas y estado de verificación — v1.1.0
+# Pruebas y estado de verificación — v1.1.1
 
 **BXC-MediaPlayer — Creado por BXC Jaime A. Zegpi B.**
 
@@ -22,6 +22,13 @@ comportamiento nativo en ejecución queda pendiente de prueba en teléfono.
 | Runtime de plugins | `viz-host.js` ejecutado en Node con canvas simulado y 120 cuadros | ✅ `ready` y dibujo correcto |
 | Layouts | escritorio 1280×800 y móvil 375×812 | ✅ tras corregir desbordes |
 
+### Añadido en 1.1.1
+
+| Área | Cómo | Resultado |
+|---|---|---|
+| Apertura de video | módulo real con eventos simulados (8 casos) y video WebM en el navegador | ✅ abre al empezar, también al repetir el mismo; no reabre al volver |
+| Controles fijos al pie | navegador: 360×640, 375×812, 760×360, 960×600 y 1280×800 | ✅ los 5 botones visibles, también con la vista desplazada |
+
 ### Añadido en 1.1.0
 
 | Área | Cómo | Resultado |
@@ -33,6 +40,7 @@ comportamiento nativo en ejecución queda pendiente de prueba en teléfono.
 
 ## Implementado, pendiente de verificar en dispositivo
 
+- **1.1.1:** pantalla de video nativa (`VideoActivity`) al elegir un video y al volver de ella.
 - **1.1.0:** notificación y pantalla de bloqueo con botón Detener; lectura real del fondo entre ambas apps
   (proveedor y comprobación de firma); widget del launcher contra la sesión real.
 
@@ -64,7 +72,7 @@ comportamiento nativo en ejecución queda pendiente de prueba en teléfono.
 12. Instalar el plugin de ejemplo → elegirlo en el visualizador.
 13. Con BXC-Minimal 512 1.3.0: abrirlo una vez, elegir *Fondo → BXC-Minimal 512* en el reproductor, cambiar el fondo
     en el launcher y volver al reproductor → debe actualizarse.
-14. Publicar un release v1.1.1 de prueba → *Settings → Actualizaciones* → descargar e instalar.
+14. Publicar un release posterior de prueba → *Settings → Actualizaciones* → descargar e instalar.
 
 ## Limitaciones conocidas (honestas)
 

@@ -75,7 +75,18 @@
 .mini__title { font-size: var(--fs-m); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mini__sub { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mini__viz { width: 46px; height: 24px; }
-.app.is-player .miniplayer-slot { display: none; }
+.mini__ctl { display: flex; align-items: center; }
+.app.is-player .mini { display: none; }
+@media (max-width: 460px) { .mini__viz { display: none; } .mini { grid-template-columns: 52px minmax(0, 1fr) auto; } }
+
+/* ---------- transport dock (fixed footer controls, see components/dock.js) ---------- */
+.dock { display: grid; gap: 4px; padding: 6px 16px 10px; border-top: var(--hair) solid var(--line-2); background: rgba(0,0,0,.82); }
+.dock .seekrow { gap: 14px; font-size: var(--fs-s); }
+.dock .tbtn { height: 46px; }
+.dock .tbtn--main { height: 54px; --b: 12px; }
+.dock .tbtn--main svg { width: 28px; height: 28px; }
+.miniplayer-slot .dock { display: none; }
+.app.is-player .miniplayer-slot .dock:not([hidden]) { display: grid; }
 
 /* ---------- sidebar (drawer on mobile) ---------- */
 .sidebar {
@@ -113,6 +124,13 @@
 .infobar__cell:first-child svg { width: 50px; height: 50px; }
 .infobar__cell .k { font-size: var(--fs-xs); letter-spacing: .16em; text-transform: uppercase; color: var(--fg-3); }
 .infobar__cell .v { font-size: var(--fs-m); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.infobar__cell--track { flex: 0 1 240px; }
+.infobar .dock { flex: 1 1 380px; max-width: 860px; margin: 0 auto; padding: 8px 28px 10px; border: 0; border-left: var(--hair) solid var(--line-2); background: none; }
+.infobar .dock .tbtn { height: 40px; }
+.infobar .dock .tbtn--main { height: 46px; }
+.infobar .dock .transport { gap: clamp(8px, 1.4vw, 24px); }
+@media (max-width: 1599px) { .infobar__cell--x { display: none; } }
+@media (max-width: 1199px) { .infobar__deco { display: none; } .infobar__cell:first-child > div { display: none; } .infobar__cell--track { flex-basis: 170px; padding: 0 18px; } }
 .infobar__deco { margin-left: auto; display: flex; gap: 18px; align-items: center; padding-right: 8px; }
 .infobar__deco canvas { width: 90px; height: 38px; }
 .hintbar {
@@ -158,11 +176,14 @@
     .mini { margin: 0 10px 6px; padding: 4px 8px 4px 4px; grid-template-columns: 40px minmax(0, 1fr) auto auto; }
     .mini__art { width: 40px; height: 40px; }
     .main { padding: 10px 16px; }
+    .dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; padding: 3px 16px; }
+    .dock .tbtn { height: 38px; }
+    .dock .tbtn--main { height: 42px; }
 }
 
 /* =================== COMPACT MODE =================== */
 body.layout-compact { --tap: 38px; --gap: 8px; --bottomnav-h: 54px; --topbar-h: 48px; }
 body.layout-compact .row { height: 48px; }
 body.layout-compact .row__art { width: 36px; height: 36px; }
-body.layout-compact .tbtn { height: 44px; }
-body.layout-compact .tbtn--main { height: 58px; }
+body.layout-compact .dock .tbtn { height: 40px; }
+body.layout-compact .dock .tbtn--main { height: 46px; }

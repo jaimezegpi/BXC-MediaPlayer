@@ -2,6 +2,15 @@
 
 Creado por BXC Jaime A. Zegpi B.
 
+## 1.1.1 — 2026-12-24
+
+- **Corregido:** al elegir un video se oía pero no se abría su pantalla, porque solo se intentaba mientras aún cargaba.
+  Ahora se abre cuando empieza a reproducirse. Al salir del video no vuelve a abrirse solo.
+- En el reproductor, tocar la carátula de un video (o el botón *Ver video*) abre el video.
+- Controles siempre visibles al pie: avance, aleatorio, anterior, reproducir/pausar, siguiente y repetir quedan fijos y
+  el resto de la información se desplaza por encima. En tablet y escritorio están en el pie en todas las vistas.
+- El minirreproductor incluye anterior y siguiente.
+
 ## 1.1.0 — 2026-12-24
 
 - **Corregido:** la notificación multimedia no aparecía (la sesión no estaba registrada en el servicio). Ahora hay

@@ -1,5 +1,6 @@
 /**
  * PLAYER — main "now playing" console (portrait, landscape, tablet/desktop, full).
+ * Position bar and transport buttons live in the fixed footer: components/dock.js.
  */
 import { h, icon, fmtTime, paintRange, hashId } from '../core/dom.js';
 import { bus } from '../core/bus.js';
@@ -47,11 +48,14 @@ export function render(root) {
     }
 
     // ---------- artwork
-    const artInner = h('div', { class: 'art__inner' });
+    const isVideo = () => player.current()?.kind === 'video';
+    const openArt = () => (isVideo() ? player.openVideo() : router.go('visualizer'));
+    const artBtn = h('button', { class: 'art__btn', on: { click: e => { e.stopPropagation(); openArt(); } } });
+    const artInner = h('div', { class: 'art__inner', on: { click: () => { if (isVideo()) player.openVideo(); } } });
     const artLabel = h('div', { class: 'art__label' });
     const art = h('div', { class: 'art brackets' }, artInner);
     artInner.append(h('div', { class: 'art__grid' }), artLabel, h('div', { class: 'art__plus' }, h('span', {}, '+'), h('span', {}, '+'), h('span', {}, '+')), h('div', { class: 'art__barcode' }),
-        h('button', { class: 'art__btn', 'aria-label': 'Visualizador a pantalla completa', html: icon('expand'), on: { click: () => router.go('visualizer') } }));
+        artBtn);
     const artwrap = h('div', { class: 'player__artwrap' },
         h('div', { class: 'player__side' }, h('span', {}, '+'), h('span', { class: 'v' }, 'BXC-MEDIA'), h('span', {}, '+')),
         art,
@@ -69,34 +73,6 @@ export function render(root) {
     const waveCanvas = h('canvas');
     const wave = h('div', { class: 'wave brackets' }, waveCanvas);
 
-    // ---------- seek
-    const curT = h('span'), durT = h('span');
-    const fill = h('div', { class: 'seek__fill' }), buf = h('div', { class: 'seek__buf' }), thumb = h('div', { class: 'seek__thumb' });
-    const seek = h('div', { class: 'seek', role: 'slider', 'aria-label': 'Posición', tabindex: 0 }, h('div', { class: 'seek__track' }), buf, fill, thumb);
-    let dragging = false, dragPos = 0;
-    const posFromEvent = e => {
-        const r = seek.getBoundingClientRect();
-        return Math.max(0, Math.min(1, ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width));
-    };
-    const onMove = e => { if (!dragging) return; dragPos = posFromEvent(e) * player.state.duration; paintSeek(dragPos); };
-    const onUp = () => { if (!dragging) return; dragging = false; seek.classList.remove('is-drag'); player.seek(dragPos); };
-    seek.addEventListener('pointerdown', e => { dragging = true; seek.classList.add('is-drag'); seek.setPointerCapture(e.pointerId); dragPos = posFromEvent(e) * player.state.duration; paintSeek(dragPos); });
-    seek.addEventListener('pointermove', onMove);
-    seek.addEventListener('pointerup', onUp);
-    seek.addEventListener('pointercancel', onUp);
-    seek.addEventListener('keydown', e => {
-        if (e.key === 'ArrowRight') player.seek(player.position() + 5000);
-        if (e.key === 'ArrowLeft') player.seek(Math.max(0, player.position() - 5000));
-    });
-
-    // ---------- transport
-    const tb = (ic, label, fn, cls = '') => h('button', { class: 'tbtn ' + cls, 'aria-label': label, html: icon(ic), on: { click: fn } });
-    const shuffleBtn = tb('shuffle', 'Aleatorio', () => player.toggleShuffle());
-    const prevBtn = tb('prev', 'Anterior', () => player.prev(), 'tbtn--split');
-    const playBtn = tb('pause', 'Reproducir / pausa', () => player.toggle(), 'tbtn--main brackets');
-    const nextBtn = tb('next', 'Siguiente', () => player.next(), 'tbtn--split');
-    const repeatBtn = tb('repeat', 'Repetir', () => player.cycleRepeat());
-
     // ---------- volume
     const vol = h('input', { class: 'vol', type: 'range', min: 0, max: 100, step: 1, 'aria-label': 'Volumen' });
     const volPct = h('span', { class: 'volrow__pct' });
@@ -106,12 +82,12 @@ export function render(root) {
     const aux = h('div', { class: 'player__aux' }, volrow,
         h('button', { class: 'btn', on: { click: () => router.go('equalizer') } }, 'EQ', h('span', { html: icon('bars') })));
 
-    const chips = h('div', { class: 'player__chips' },
+    const videoChip = h('button', { class: 'chip is-active', on: { click: () => player.openVideo() }, html: icon('video') }, 'Ver video');
+    const chips = h('div', { class: 'player__chips' }, videoChip,
         h('button', { class: 'chip', on: { click: () => router.go('queue') }, html: icon('queue') }, 'Cola'),
         h('button', { class: 'chip', on: { click: () => router.go('visualizer') }, html: icon('viz') }, 'Visualizer'),
         h('button', { class: 'chip', on: { click: speedMenu }, html: icon('speed') }, h('span', { id: 'speedLabel' }, '1.0×')),
-        h('button', { class: 'chip', on: { click: sleepMenu }, html: icon('sleep') }, h('span', { id: 'sleepLabel' }, 'Sleep')),
-        h('button', { class: 'chip', id: 'videoChip', on: { click: () => player.openVideo() }, html: icon('video') }, 'Video'));
+        h('button', { class: 'chip', on: { click: sleepMenu }, html: icon('sleep') }, h('span', { id: 'sleepLabel' }, 'Sleep')));
 
     const npCard = h('button', { class: 'player__np', on: { click: () => router.go('queue') } });
     const npViz = h('canvas');
@@ -122,8 +98,6 @@ export function render(root) {
             tech),
         h('div', { style: { display: 'flex', gap: '6px', marginTop: '-6px' } }, favBtn, moreBtn),
         wave,
-        h('div', { class: 'seekrow' }, curT, seek, durT),
-        h('div', { class: 'transport' }, shuffleBtn, prevBtn, playBtn, nextBtn, repeatBtn),
         aux, chips, npCard);
 
     root.appendChild(h('div', { class: 'player' }, artwrap, info));
@@ -131,14 +105,6 @@ export function render(root) {
     // ---------- live data
     const waveHandle = viz.mount(waveCanvas, { drawFn: meters.wave() });
     const npHandle = viz.mount(npViz, { drawFn: meters.bars(10) });
-
-    function paintSeek(pos) {
-        const d = player.state.duration || 1;
-        const pct = Math.max(0, Math.min(100, pos / d * 100));
-        fill.style.width = pct + '%';
-        thumb.style.left = pct + '%';
-        curT.textContent = fmtTime(pos);
-    }
 
     function renderTrack() {
         const t = player.current();
@@ -165,7 +131,10 @@ export function render(root) {
         favBtn.innerHTML = icon(t.favorite ? 'heartFill' : 'heart');
         favBtn.onclick = () => library.toggleFavorite(t.id).then(() => { favBtn.innerHTML = icon(library.get(t.id)?.favorite ? 'heartFill' : 'heart'); });
         moreBtn.onclick = () => trackMenu(t, { list: null });
-        document.getElementById('videoChip').hidden = t.kind !== 'video';
+        videoChip.hidden = t.kind !== 'video';
+        artBtn.innerHTML = icon(t.kind === 'video' ? 'play' : 'expand');
+        artBtn.setAttribute('aria-label', t.kind === 'video' ? 'Ver video' : 'Visualizador a pantalla completa');
+        artBtn.classList.toggle('art__btn--video', t.kind === 'video');
         renderTech();
         // now playing card (mobile)
         npCard.innerHTML = '';
@@ -203,26 +172,13 @@ export function render(root) {
 
     function renderState() {
         const s = player.state;
-        playBtn.innerHTML = icon(s.playing ? 'pause' : 'play');
-        shuffleBtn.classList.toggle('is-on', !!s.shuffle);
-        repeatBtn.classList.toggle('is-on', s.repeat > 0);
-        repeatBtn.innerHTML = icon(s.repeat === 1 ? 'repeatOne' : 'repeat');
-        durT.textContent = fmtTime(s.duration);
         if (document.activeElement !== vol) { vol.value = Math.round((s.volume ?? 1) * 100); paintRange(vol); volPct.textContent = vol.value + '%'; }
         muteBtn.innerHTML = icon(s.volume > 0 ? 'volume' : 'mute');
-        buf.style.width = s.duration ? Math.min(100, (s.buffered || 0) / s.duration * 100) + '%' : '0';
         document.getElementById('speedLabel').textContent = (s.speed || 1).toFixed(2).replace(/0$/, '') + '×';
         const sl = document.getElementById('sleepLabel');
         sl.textContent = s.sleepEndOfTrack ? 'Fin pista' : s.sleepAt ? fmtTime(s.sleepAt - Date.now()) : 'Sleep';
         renderTech();
     }
-
-    let raf = 0;
-    const loop = () => {
-        raf = requestAnimationFrame(loop);
-        if (!dragging) paintSeek(player.position());
-    };
-    raf = requestAnimationFrame(loop);
 
     renderTrack();
     renderState();
@@ -236,7 +192,7 @@ export function render(root) {
         if (Math.abs(dx) > 60) dx < 0 ? player.next() : player.prev();
     });
 
-    return () => { cancelAnimationFrame(raf); offs.forEach(f => f()); waveHandle.destroy(); npHandle.destroy(); window.removeEventListener('resize', fitTitle); };
+    return () => { offs.forEach(f => f()); waveHandle.destroy(); npHandle.destroy(); window.removeEventListener('resize', fitTitle); };
 }
 
 function speedMenu() {

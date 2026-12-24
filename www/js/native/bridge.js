@@ -241,7 +241,7 @@ function createWebEngine() {
         clearArtCache: () => ok(),
         checkPermissions: () => ok({ media: true, notifications: true, batteryUnrestricted: true, installPackages: false, sdk: 0 }),
         requestPermissions() { return this.checkPermissions(); },
-        appInfo: () => ok({ version: '1.1.0-web', versionCode: 0, package: 'web', android: '—', sdk: 0, device: navigator.userAgent.slice(0, 80), author: 'BXC Jaime A. Zegpi B.' }),
+        appInfo: () => ok({ version: '1.1.1-web', versionCode: 0, package: 'web', android: '—', sdk: 0, device: navigator.userAgent.slice(0, 80), author: 'BXC Jaime A. Zegpi B.' }),
         diagnostics() { return this.appInfo().then(i => ({ ...i, permissions: {}, serviceRunning: false, audioDecoders: [], videoDecoders: [], engine: 'web' })); },
         openUrl(url) { window.open(url, '_blank', 'noopener'); return ok(); },
         batterySettings: () => ok(), appSettings: () => ok(),

@@ -132,7 +132,7 @@ export function trackMenu(t, ctx = {}) {
             t.artist ? { icon: 'user', label: 'Ir al artista', onClick: () => router.go('group', { type: 'artist', key: norm(t.artist) }) } : null,
             { icon: 'folder', label: 'Ir a la carpeta', onClick: () => router.go('group', { type: 'folder', key: t.folder || '/' }) },
             { icon: 'edit', label: 'Cambiar categoría…', onClick: () => categoryDialog(t) },
-            t.kind === 'video' ? { icon: 'video', label: 'Ver video', onClick: async () => { await player.playTrack(t, ctx.list); setTimeout(() => player.openVideo(), 400); } } : null,
+            t.kind === 'video' ? { icon: 'video', label: 'Ver video', onClick: () => player.playVideo(t, ctx.list) } : null,
             { icon: 'info', label: 'Información del archivo', onClick: () => fileInfo(t) },
             ctx.context === 'playlist' ? { icon: 'trash', label: 'Quitar de esta playlist', danger: true, onClick: () => playlists.removeAt(ctx.playlistId, ctx.index) } : null,
             ctx.context === 'queue' ? { icon: 'trash', label: 'Quitar de la cola', danger: true, onClick: () => player.removeAt(ctx.index) } : null,

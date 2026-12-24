@@ -10,6 +10,7 @@ import { library } from '../library/library.js';
 import { playlists } from '../playlists/playlists.js';
 import { viz } from '../visualizers/engine.js';
 import { artEl } from './tracks.js';
+import { buildDock } from './dock.js';
 
 /** Small real-signal meters used across the chrome. */
 export const meters = {
@@ -195,8 +196,10 @@ export function buildShell() {
     const miniTitle = h('div', { class: 'mini__title' });
     const miniSub = h('div', { class: 'mini__sub' });
     const miniPlay = h('button', { class: 'icon-btn', 'aria-label': 'Reproducir/Pausa', on: { click: e => { e.stopPropagation(); player.toggle(); } } });
+    const miniBtn = (ic, label, fn) => h('button', { class: 'icon-btn', 'aria-label': label, html: icon(ic), on: { click: e => { e.stopPropagation(); fn(); } } });
+    const miniCtl = h('div', { class: 'mini__ctl' }, miniBtn('prev', 'Anterior', () => player.prev()), miniPlay, miniBtn('next', 'Siguiente', () => player.next()));
     const miniEl = h('div', { class: 'mini', role: 'button', on: { click: () => router.go('player') } },
-        miniArt, h('div', { class: 'mini__info' }, miniTitle, miniSub), miniViz, miniPlay, miniProg);
+        miniArt, h('div', { class: 'mini__info' }, miniTitle, miniSub), miniViz, miniCtl, miniProg);
     mini.appendChild(miniEl);
     viz.mount(miniViz, { drawFn: meters.bars(8) });
 
@@ -212,19 +215,22 @@ export function buildShell() {
 
     // ---------- info bar (desktop)
     const info = $('#infobar');
-    const ivArtist = h('div', { class: 'v' }), ivAlbum = h('div', { class: 'v' }), ivMood = h('div', { class: 'v' });
+    const ivTitle = h('div', { class: 'v' }), ivArtist = h('div', { class: 'k' }), ivAlbum = h('div', { class: 'v' }), ivMood = h('div', { class: 'v' });
     const infoViz = h('canvas');
+    const infoDeco = h('div', { class: 'infobar__deco' }, infoViz, h('span', { html: icon('dots'), style: { width: '36px', height: '36px' } }));
     info.append(
-        h('div', { class: 'infobar__cell' }, h('span', { html: icon('globe') }), h('div', {}, h('div', { class: 'v' }, 'BXC-MediaPlayer'), h('div', { class: 'k', id: 'appver' }, 'v1.1.0'))),
-        h('div', { class: 'infobar__cell' }, h('div', { class: 'k' }, 'Artist'), ivArtist),
-        h('div', { class: 'infobar__cell' }, h('div', { class: 'k' }, 'Album'), ivAlbum),
-        h('div', { class: 'infobar__cell' }, h('div', { class: 'k' }, 'Genre'), ivMood),
-        h('div', { class: 'infobar__deco' }, infoViz, h('span', { html: icon('dots'), style: { width: '36px', height: '36px' } }))
+        h('div', { class: 'infobar__cell' }, h('span', { html: icon('globe') }), h('div', {}, h('div', { class: 'v' }, 'BXC-MediaPlayer'), h('div', { class: 'k', id: 'appver' }, 'v1.1.1'))),
+        h('div', { class: 'infobar__cell infobar__cell--track' }, ivTitle, ivArtist),
+        h('div', { class: 'infobar__cell infobar__cell--x' }, h('div', { class: 'k' }, 'Album'), ivAlbum),
+        h('div', { class: 'infobar__cell infobar__cell--x' }, h('div', { class: 'k' }, 'Genre'), ivMood),
+        infoDeco
     );
+    buildDock(mini, info, infoDeco);
     viz.mount(infoViz, { drawFn: meters.bars(22) });
     const renderInfo = () => {
         const t = player.current();
-        ivArtist.textContent = t?.artist || '—';
+        ivTitle.textContent = t ? (t.title || t.name) : '—';
+        ivArtist.textContent = t?.artist || '';
         ivAlbum.textContent = t?.album || '—';
         ivMood.textContent = t?.genre || '—';
         npState.textContent = player.state.playing ? 'PLAYING NOW' : (t ? 'PAUSED' : 'STANDBY');

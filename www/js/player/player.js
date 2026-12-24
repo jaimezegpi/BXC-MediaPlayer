@@ -19,6 +19,21 @@ let lastCounted = '';
 let lastMediaId = '';
 let mutedFrom = 0;
 let lastTrackEmitted = '';
+/** Video waiting to be shown: it opens when it really starts playing, not when it is selected (still buffering). */
+let pendingVideo = '';
+let pendingExplicit = false;
+let resumedAt = 0;
+
+function openPendingVideo() {
+    if (!pendingVideo || pendingVideo !== state.mediaId || !state.playing) return;
+    const t = library.get(pendingVideo) || queue.find(i => i.id === pendingVideo);
+    if (!t) return; // queue not mirrored yet: retried on the next state event
+    const explicit = pendingExplicit;
+    if (document.hidden && explicit && t.kind === 'video') return; // chosen by the user: shown on return
+    pendingVideo = '';
+    pendingExplicit = false;
+    if (t.kind === 'video' && !document.hidden) native.openVideo().catch(e => log.warn('openVideo: ' + e));
+}
 
 export function toItem(t) {
     return {
@@ -49,18 +64,22 @@ function onEvent(ev) {
             lastMediaId = state.mediaId;
             const t = player.current();
             if (t) { lastTrackEmitted = state.mediaId; bus.emit('player:track', t); }
-            if (t && t.kind === 'video' && state.playing && settings.get('playback.autoVideo') && !document.hidden) {
-                native.openVideo().catch(() => {});
+            // Advancing to another video opens it too, except right after leaving the video screen.
+            if (pendingVideo !== state.mediaId) {
+                pendingVideo = settings.get('playback.autoVideo') && Date.now() - resumedAt > 1500 ? state.mediaId : '';
+                pendingExplicit = false;
             }
         }
         if (state.playing && state.mediaId && lastCounted !== state.mediaId) {
             lastCounted = state.mediaId;
             library.markPlayed(state.mediaId).catch(() => {});
         }
+        openPendingVideo();
         bus.emit('player:state', state);
         return;
     }
     if (ev.type === 'error') {
+        if (ev.mediaId === pendingVideo) pendingVideo = '';
         const t = library.get(ev.mediaId);
         const name = t ? t.title : 'archivo';
         log.error(`Reproducción: ${name} — ${ev.code || ''} ${ev.message || ''}`);
@@ -76,6 +95,7 @@ export const player = {
     get queue() { return queue; },
 
     async init() {
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) resumedAt = Date.now(); });
         native.events(onEvent, e => log.error('events: ' + e));
         await syncQueue();
         const pb = settings.get('playback');
@@ -97,18 +117,23 @@ export const player = {
         return Math.min(state.duration || Infinity, state.position + (Date.now() - state.at) * (state.speed || 1));
     },
 
-    async playList(tracks, start = 0, { shuffle = null } = {}) {
+    async playList(tracks, start = 0, { shuffle = null, showVideo = settings.get('playback.autoVideo') } = {}) {
         const list = tracks.filter(t => t && t.uri && !t.missing);
         if (!list.length) { bus.emit('toast', { text: 'No hay elementos reproducibles' }); return; }
         if (shuffle !== null) await native.setShuffle(shuffle);
         const startTrack = tracks[start];
         const idx = Math.max(0, list.indexOf(startTrack));
-        await native.setQueue(list.map(toItem), shuffle ? Math.floor(Math.random() * list.length) : idx, 0, true);
+        const first = shuffle ? Math.floor(Math.random() * list.length) : idx;
+        pendingVideo = showVideo && list[first].kind === 'video' ? list[first].id : '';
+        pendingExplicit = !!pendingVideo;
+        await native.setQueue(list.map(toItem), first, 0, true);
     },
-    playTrack(t, context) {
-        if (context && context.length) return this.playList(context, context.indexOf(t));
-        return this.playList([t], 0);
+    playTrack(t, context, opts) {
+        if (context && context.length) return this.playList(context, context.indexOf(t), opts);
+        return this.playList([t], 0, opts);
     },
+    /** Plays a video and always shows it, whatever the "open automatically" setting says. */
+    playVideo(t, context) { return this.playTrack(t, context, { showVideo: true }); },
     async enqueue(tracks, next = false) {
         const items = tracks.filter(t => t && t.uri).map(toItem);
         if (!items.length) return;
