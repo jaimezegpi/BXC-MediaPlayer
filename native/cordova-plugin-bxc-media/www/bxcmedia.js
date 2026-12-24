@@ -32,7 +32,7 @@ var BxcMedia = {
     'setSleep', 'getState', 'setTicks', 'fxInfo', 'fxEnable', 'fxBand', 'fxPreset', 'fxBass', 'fxVirt',
     'setBalance', 'setPreamp', 'setTrackGain', 'vizStop', 'vizLatency', 'openVideo', 'pickFiles', 'pickFolder',
     'scanTree', 'listTrees', 'releaseUri', 'mediaStore', 'metadata', 'checkUris', 'readText', 'saveText',
-    'copyBackground', 'deleteBackground', 'storageInfo', 'clearArtCache', 'checkPermissions',
+    'copyBackground', 'deleteBackground', 'launcherWallpaper', 'storageInfo', 'clearArtCache', 'checkPermissions',
     'requestPermissions', 'appInfo', 'diagnostics', 'openUrl', 'batterySettings', 'appSettings',
     'updateWidgets', 'consumeIntent'
 ].forEach(function (name) {

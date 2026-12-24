@@ -36,6 +36,9 @@ public class ControlReceiver extends BroadcastReceiver {
             s.handleExternalAction(action, pos);
             return;
         }
+        // Nothing is playing: starting a foreground service only to pause/stop/seek would crash it.
+        if (PlaybackService.ACTION_PAUSE.equals(action) || PlaybackService.ACTION_STOP.equals(action)
+                || PlaybackService.ACTION_SEEK.equals(action)) return;
         try {
             Intent i = new Intent(ctx, PlaybackService.class).setAction(action).putExtra("positionMs", pos);
             ContextCompat.startForegroundService(ctx, i);

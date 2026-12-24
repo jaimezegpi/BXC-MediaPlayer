@@ -66,7 +66,7 @@
     background-color: rgba(255,255,255,.04);
     filter: drop-shadow(0 0 calc(8px * var(--glow-strength)) var(--glow-color));
 }
-.tbtn--main svg { width: 34px; height: 34px; }
+.tbtn--main svg { width: 34px; height: 34px; color: var(--accent); }
 .tbtn--split { border-top-color: transparent; border-bottom-color: transparent; }
 
 /* ---------- chips / tags / badges ---------- */
@@ -193,13 +193,13 @@ textarea.input { padding: 10px 12px; min-height: 120px; resize: vertical; font-s
 input[type=range].range {
     -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0;
 }
-input[type=range].range::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--fg) 0 var(--pct, 50%), var(--line-2) var(--pct, 50%) 100%); }
-input[type=range].range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; background: var(--fg); border: 0; box-shadow: var(--glow); }
+input[type=range].range::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--accent) 0 var(--pct, 50%), var(--line-2) var(--pct, 50%) 100%); }
+input[type=range].range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; background: var(--accent); border: 0; box-shadow: var(--glow); }
 input[type=range].range::-moz-range-track { height: 2px; background: var(--line-2); }
-input[type=range].range::-moz-range-progress { height: 2px; background: var(--fg); }
-input[type=range].range::-moz-range-thumb { width: 14px; height: 14px; background: var(--fg); border: 0; border-radius: 0; }
+input[type=range].range::-moz-range-progress { height: 2px; background: var(--accent); }
+input[type=range].range::-moz-range-thumb { width: 14px; height: 14px; background: var(--accent); border: 0; border-radius: 0; }
 input[type=range].range--v { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 160px; }
-input[type=range].range--v::-webkit-slider-runnable-track { width: 2px; height: 100%; background: linear-gradient(0deg, var(--fg) 0 var(--pct, 50%), var(--line-2) var(--pct, 50%) 100%); }
+input[type=range].range--v::-webkit-slider-runnable-track { width: 2px; height: 100%; background: linear-gradient(0deg, var(--accent) 0 var(--pct, 50%), var(--line-2) var(--pct, 50%) 100%); }
 input[type=range].range--v::-webkit-slider-thumb { margin-top: 0; margin-left: -6px; }
 
 input[type=color].color { width: 46px; height: 34px; padding: 0; border: var(--hair) solid var(--line-2); background: none; }
@@ -262,7 +262,7 @@ input[type=color].color::-webkit-color-swatch { border: 0; }
 .spinner { width: 28px; height: 28px; border: 1px solid var(--line-2); border-top-color: var(--fg); border-radius: 50%; animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .progress { height: 2px; background: var(--line); overflow: hidden; }
-.progress > span { display: block; height: 100%; background: var(--fg); box-shadow: var(--glow); transition: width var(--t-med); }
+.progress > span { display: block; height: 100%; background: var(--accent); box-shadow: var(--glow); transition: width var(--t-med); }
 .skeleton { background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.09), rgba(255,255,255,.04)); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
@@ -270,3 +270,10 @@ input[type=color].color::-webkit-color-swatch { border: 0; }
 .selbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 8px; margin-bottom: 8px; background: var(--fg); color: var(--bg); font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; }
 .selbar .icon-btn { color: var(--bg); width: 38px; height: 38px; }
 .selbar .grow { flex: 1; }
+
+/* accent picker */
+.accents { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.accent { position: relative; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line-2); cursor: pointer; }
+.accent.is-active { outline: 1px solid var(--fg); outline-offset: 3px; }
+.accent--custom { overflow: hidden; background: conic-gradient(#ff4d5e, #ffc83d, #39ff88, #35e8ff, #9d7bff, #ff3df2, #ff4d5e); }
+.accent--custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

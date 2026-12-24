@@ -97,6 +97,15 @@ Intent open = getPackageManager().getLaunchIntentForPackage("cl.bxc.mediaplayer"
 startActivity(open);                                  // o bxcmedia://player
 ```
 
+## 7. BXC-Minimal 512 (launcher)
+
+- **Widget** `BXC-WIDGET-MEDIA` del launcher: se conecta a la `MediaSession` con las API estándar de Android
+  (`MediaBrowser` + `MediaController`). Se instala desde *Widgets y actualizaciones* del launcher.
+- **Fondo**: BXC-MediaPlayer lee `content://com.bxc.minimal512.wallpaper/current` (launcher 1.3.0+). Columnas:
+  `type` (color, image, gif, video), `color`, `dim`, `blur`, `updated`, `mime`, `_display_name`, `_size`;
+  `openFile` entrega el archivo. El launcher solo responde al paquete `cl.bxc.mediaplayer` firmado con el
+  certificado oficial: **un APK de depuración no puede leer el fondo**.
+
 ## Seguridad
 
 - Ningún canal externo permite borrar datos, leer la biblioteca completa ni acceder a archivos.

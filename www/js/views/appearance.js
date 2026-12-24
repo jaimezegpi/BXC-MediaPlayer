@@ -4,11 +4,29 @@
 import { h, icon } from '../core/dom.js';
 import { router } from '../core/router.js';
 import { settings } from '../core/settings.js';
-import { themes, FONTS } from '../themes/themes.js';
+import { themes, FONTS, ACCENTS } from '../themes/themes.js';
 import { background } from '../themes/background.js';
 import { native } from '../native/bridge.js';
 import { pageHeader, toast, prompt, confirmDialog } from '../components/ui.js';
 import { rangeRow, switchRow, section, linkRow, selectRow, segmented, saveText, pickText } from './shared.js';
+
+/** Accent picker: presets, custom colour, or the theme's own. */
+function accentSection(onDone) {
+    const box = h('div', { class: 'accents' });
+    const draw = () => {
+        const cur = settings.get('accent');
+        const inp = h('input', { type: 'color', value: cur || '#ffffff', 'aria-label': 'Color de acento personalizado' });
+        const pick = c => { themes.setAccent(c); draw(); onDone && onDone(); };
+        inp.addEventListener('input', () => themes.setAccent(inp.value));
+        inp.addEventListener('change', () => pick(inp.value));
+        box.replaceChildren(
+            h('button', { class: 'chip' + (cur ? '' : ' is-active'), on: { click: () => pick('') } }, 'Del tema'),
+            ...ACCENTS.map(c => h('button', { class: 'accent' + (c === cur ? ' is-active' : ''), style: { background: c }, 'aria-label': 'Acento ' + c, on: { click: () => pick(c) } })),
+            h('label', { class: 'accent accent--custom' + (cur && !ACCENTS.includes(cur) ? ' is-active' : ''), title: 'Personalizado' }, inp));
+    };
+    draw();
+    return section('Color de acento', box, h('p', { class: 'dim', style: { fontSize: 'var(--fs-xs)', margin: '10px 0 0' } }, 'Se aplica sobre cualquier tema: botones, avance, volumen, selección y visualizadores. El último cuadro permite elegir cualquier color.'));
+}
 
 export function render(root) {
     const draw = () => {
@@ -23,9 +41,11 @@ export function render(root) {
                         h('i', { style: { background: v['--fg'] } }), h('i', { style: { background: v['--accent'] } }), h('i', { style: { background: v['--viz'] } })),
                     h('div', { class: 'swatch__name' }, (t.id === active ? '▸ ' : '') + t.name + (t.custom ? ' ·' : '')));
             })),
-            h('div', { class: 'linklist', style: { marginTop: '14px' } },
+            h('div', { style: { height: '14px' } }),
+            accentSection(),
+            h('div', { class: 'linklist', style: { marginBottom: '14px' } },
                 linkRow('edit', 'Editor de tema', 'Colores, efectos y guardar como tema propio', () => router.go('theme-editor')),
-                linkRow('image', 'Fondos', 'Sólido, degradado, imagen, GIF, video o dinámico', () => router.go('backgrounds'))),
+                linkRow('image', 'Fondos', 'Sólido, degradado, imagen, GIF, video, dinámico o el del launcher', () => router.go('backgrounds'))),
             section('Tipografía',
                 selectRow('Fuente', FONTS.map(f => [f, f === 'monospace' ? 'Monoespaciada del sistema' : f]), settings.get('font'), v => settings.set('font', v)),
                 rangeRow('Tamaño', { min: 0.8, max: 1.4, step: 0.05, value: settings.get('fontScale'), format: v => Math.round(v * 100) + '%', onChange: v => settings.set('fontScale', v) }),
@@ -74,6 +94,7 @@ export function renderEditor(root) {
         root.append(pageHeader('Editor de tema', `Base: ${cur.name}`, [
             h('button', { class: 'btn btn--sm', on: { click: () => { settings.set('themeOverrides', {}); draw(); } } }, 'Deshacer cambios')
         ]),
+        accentSection(draw),
         section('Colores', ...rows),
         section('Guardar y compartir',
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
@@ -112,8 +133,21 @@ export function renderBackgrounds(root) {
                 toast('Fondo aplicado'); draw();
             } catch (e) { if (String(e) !== 'CANCELLED') toast('No se pudo usar el archivo: ' + (e.message || e), { error: true }); }
         };
+        const useLauncher = async () => {
+            try {
+                const r = await background.useLauncher();
+                if (r.applied) toast('Fondo de BXC-Minimal 512 aplicado');
+                else toast(!r.installed ? 'BXC-Minimal 512 no está instalado'
+                    : !r.supported ? 'Actualiza BXC-Minimal 512 a la versión 1.3.0 o superior'
+                        : 'Abre BXC-Minimal 512 una vez para que comparta su fondo', { error: true });
+            } catch (e) { toast('No se pudo leer el fondo del launcher: ' + (e.message || e), { error: true }); }
+            draw();
+        };
         const type = bg.type;
         const params = [];
+        if (type === 'launcher') params.push(
+            h('p', { class: 'dim' }, 'Usa el fondo, el oscurecido y el desenfoque de BXC-Minimal 512. Se actualiza solo al volver a la app.'),
+            h('button', { class: 'btn btn--sm', on: { click: useLauncher } }, 'Actualizar ahora'));
         if (type === 'solid') params.push(h('div', { class: 'colorrow' }, h('span', {}, 'Color'), h('span', { class: 'hex' }, bg.color), h('input', { type: 'color', value: toHex(bg.color), on: { input: e => set('color', e.target.value) } })));
         if (type === 'gradient') params.push(
             h('div', { class: 'colorrow' }, h('span', {}, 'Color 1'), h('span'), h('input', { type: 'color', value: toHex(bg.c1), on: { input: e => set('c1', e.target.value) } })),
@@ -129,15 +163,15 @@ export function renderBackgrounds(root) {
         if (type === 'dynamic') params.push(
             selectRow('Fondo dinámico', [['grid', 'Retícula reactiva'], ['orbit', 'Órbitas reactivas']], bg.dynamic, v => set('dynamic', v)),
             rangeRow('Velocidad', { min: 0.2, max: 3, step: 0.1, value: bg.speed, format: v => (+v).toFixed(1) + '×', onChange: v => set('speed', v) }));
-        if (type !== 'theme') params.push(
+        if (type !== 'theme' && type !== 'launcher') params.push(
             rangeRow('Opacidad', { min: 0, max: 1, step: 0.05, value: bg.opacity, format: v => Math.round(v * 100) + '%', onChange: v => set('opacity', v) }),
             type !== 'solid' ? rangeRow('Desenfoque', { min: 0, max: 30, step: 1, value: bg.blur, format: v => v + ' px', onChange: v => set('blur', v) }) : null,
             type !== 'solid' ? rangeRow('Contraste', { min: 0.3, max: 2, step: 0.05, value: bg.contrast, format: v => (+v).toFixed(2), onChange: v => set('contrast', v) }) : null,
             type !== 'solid' ? rangeRow('Saturación', { min: 0, max: 2, step: 0.05, value: bg.saturation, format: v => (+v).toFixed(2), onChange: v => set('saturation', v) }) : null);
 
         root.append(pageHeader('Fondos', 'Backgrounds'),
-            h('div', { class: 'chips', style: { marginBottom: '14px' } }, [['theme', 'Del tema'], ['solid', 'Sólido'], ['gradient', 'Degradado'], ['image', 'Imagen'], ['gif', 'GIF'], ['video', 'Video'], ['dynamic', 'Dinámico']].map(([k, l]) =>
-                h('button', { class: 'chip' + (type === k ? ' is-active' : ''), on: { click: () => { set('type', k); draw(); } } }, l))),
+            h('div', { class: 'chips', style: { marginBottom: '14px' } }, [['theme', 'Del tema'], ['launcher', 'BXC-Minimal 512'], ['solid', 'Sólido'], ['gradient', 'Degradado'], ['image', 'Imagen'], ['gif', 'GIF'], ['video', 'Video'], ['dynamic', 'Dinámico']].map(([k, l]) =>
+                h('button', { class: 'chip' + (type === k ? ' is-active' : ''), on: { click: () => { if (k === 'launcher') return useLauncher(); set('type', k); draw(); } } }, l))),
             params.length ? section('Parámetros', ...params) : h('p', { class: 'dim' }, 'Se usa el fondo del tema activo.'),
             h('p', { class: 'dim', style: { fontSize: 'var(--fs-xs)' } }, 'GIF, video y fondos dinámicos se pausan con la app en segundo plano y se desactivan en el perfil ECO. Los archivos se copian al almacenamiento privado de la app (máx. 60 MB).'),
             h('button', { class: 'btn btn--sm', on: { click: () => background.refresh() } }, 'Recargar fondo'));

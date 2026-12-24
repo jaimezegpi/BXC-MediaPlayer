@@ -25,6 +25,9 @@
 | `REQUEST_INSTALL_PACKAGES` | abrir el instalador con la actualización descargada | Lo concede el usuario la primera vez |
 | `cl.bxc.mediaplayer.permission.CONTROL` (definido por la app, *dangerous*) | otras apps que el usuario autorice pueden controlar la reproducción y leer el estado | Solo para apps cliente |
 
+La app declara visibilidad (`<queries>`) únicamente del paquete `com.bxc.minimal512` para usar su fondo si el usuario lo
+elige. La copia del fondo queda en el almacenamiento privado de la app.
+
 No se solicita micrófono (`RECORD_AUDIO`): el visualizador analiza el audio que la propia app decodifica.
 
 ## Permisos persistentes de archivos

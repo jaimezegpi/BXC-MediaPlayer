@@ -1,6 +1,6 @@
 {
   "name": "cordova-plugin-bxc-media",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Native media engine for BXC-MediaPlayer (Media3, MediaSession, audio effects, PCM analysis, SAF, widgets)",
   "author": "BXC Jaime A. Zegpi B.",
   "license": "UNLICENSED",

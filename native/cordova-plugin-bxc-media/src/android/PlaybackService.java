@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -30,8 +31,12 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.DefaultAudioSink;
 import androidx.media3.exoplayer.audio.TeeAudioProcessor;
+import androidx.media3.session.CommandButton;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
+import androidx.media3.session.SessionCommand;
+import androidx.media3.session.SessionCommands;
+import androidx.media3.session.SessionResult;
 
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -41,6 +46,7 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -67,6 +73,9 @@ public class PlaybackService extends MediaSessionService {
     public static final String ACTION_PREVIOUS = "cl.bxc.mediaplayer.action.PREVIOUS";
     public static final String ACTION_STOP = "cl.bxc.mediaplayer.action.STOP";
     public static final String ACTION_SEEK = "cl.bxc.mediaplayer.action.SEEK";
+
+    /** "Stop" button of the media notification / lock screen. */
+    private static final SessionCommand CMD_STOP = new SessionCommand(ACTION_STOP, Bundle.EMPTY);
 
     interface EventSink { void onEvent(JSONObject event); }
 
@@ -145,12 +154,25 @@ public class PlaybackService extends MediaSessionService {
         session = new MediaSession.Builder(this, player)
                 .setSessionActivity(sessionActivity)
                 .setCallback(new SessionCallback())
+                .setCustomLayout(Collections.singletonList(stopButton()))
                 .build();
 
         fx.attach(player.getAudioSessionId());
         restoreState();
+        // The app drives the player in-process (no MediaController binds to the service), so the
+        // session must be registered explicitly: without this Media3 never posts the media
+        // notification nor promotes the service to the foreground.
+        addSession(session);
         instance = this;
         handler.post(ticker);
+    }
+
+    private CommandButton stopButton() {
+        return new CommandButton.Builder()
+                .setSessionCommand(CMD_STOP)
+                .setIconResId(Res.drawable(this, "bxc_ic_stop"))
+                .setDisplayName("Detener")
+                .build();
     }
 
     @Nullable
@@ -355,8 +377,12 @@ public class PlaybackService extends MediaSessionService {
     }
 
     void stopPlayback() {
+        fadeToken++; // cancel a running fade
+        fadeVol = 1f;
+        applyVolume();
         player.pause();
         player.seekTo(0);
+        player.stop(); // IDLE keeps the queue and removes the media notification
         saveState(true);
         emitState("stop");
     }
@@ -617,6 +643,28 @@ public class PlaybackService extends MediaSessionService {
     }
 
     private final class SessionCallback implements MediaSession.Callback {
+        @NonNull
+        @Override
+        public MediaSession.ConnectionResult onConnect(@NonNull MediaSession s,
+                                                       @NonNull MediaSession.ControllerInfo controller) {
+            SessionCommands commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
+                    .buildUpon().add(CMD_STOP).build();
+            return new MediaSession.ConnectionResult.AcceptedResultBuilder(s)
+                    .setAvailableSessionCommands(commands)
+                    .build();
+        }
+
+        @NonNull
+        @Override
+        public ListenableFuture<SessionResult> onCustomCommand(@NonNull MediaSession s,
+                @NonNull MediaSession.ControllerInfo controller, @NonNull SessionCommand command, @NonNull Bundle args) {
+            if (ACTION_STOP.equals(command.customAction)) {
+                stopPlayback();
+                return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_SUCCESS));
+            }
+            return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED));
+        }
+
         @NonNull
         @Override
         public ListenableFuture<MediaSession.MediaItemsWithStartPosition> onPlaybackResumption(

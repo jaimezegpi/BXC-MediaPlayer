@@ -37,6 +37,19 @@ export const BUILTIN_THEMES = [
     { id: 'bxc-crt', name: 'BXC CRT', vars: mono('#ffcf7a', '#0a0600', '#ffb347'), fx: { scanlines: true, grid: false, glitch: true, vignette: true, crt: true }, glow: 1.5 }
 ];
 
+/** Accent presets offered in Settings. */
+export const ACCENTS = ['#ffffff', '#35e8ff', '#4c8bf5', '#9d7bff', '#ff3df2', '#ff4d5e', '#ff8a3d', '#ffc83d', '#39ff88', '#a8d5a2'];
+
+const ACCENT_KEYS = ['--accent', '--accent-ink', '--viz', '--indicator', '--glow-color'];
+
+/** Every variable that follows the accent colour (ink = readable text over it). */
+export function accentVars(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    return { '--accent': hex, '--accent-ink': lum > 0.179 ? '#000000' : '#ffffff', '--viz': hex, '--indicator': hex, '--glow-color': tint(hex, .5) };
+}
+
 export const FONTS = ['JetBrains Mono', 'IBM Plex Mono', 'Space Mono', 'Share Tech Mono', 'monospace'];
 
 export const themes = {
@@ -47,7 +60,8 @@ export const themes = {
     apply() {
         const t = this.current();
         const root = document.documentElement;
-        const vars = { ...t.vars, ...(settings.get('themeOverrides') || {}) };
+        const accent = settings.get('accent');
+        const vars = { ...t.vars, ...(accent ? accentVars(accent) : {}), ...(settings.get('themeOverrides') || {}) };
         for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
         const font = settings.get('font');
         root.style.setProperty('--font', `'${font}', 'JetBrains Mono', ui-monospace, monospace`);
@@ -69,6 +83,14 @@ export const themes = {
         bus.emit('theme:applied', t);
     },
 
+    /** Accent colour applied over any theme ('' = the theme's own). */
+    setAccent(hex) {
+        const ov = { ...(settings.get('themeOverrides') || {}) };
+        for (const k of ACCENT_KEYS) delete ov[k];
+        settings.set('themeOverrides', ov);
+        settings.set('accent', /^#[0-9a-f]{6}$/i.test(hex) ? hex.toLowerCase() : '');
+    },
+
     /** Selecting a theme resets overrides and loads its effect defaults. */
     select(id) {
         const t = this.get(id);
@@ -84,12 +106,13 @@ export const themes = {
         const cur = this.current();
         const t = {
             id: uid('theme'), name: name || 'Mi tema', custom: true,
-            vars: { ...cur.vars, ...(settings.get('themeOverrides') || {}) },
+            vars: { ...cur.vars, ...(settings.get('accent') ? accentVars(settings.get('accent')) : {}), ...(settings.get('themeOverrides') || {}) },
             fx: { ...(settings.get('fx') || {}) }, glow: settings.get('glow'), font: settings.get('font')
         };
         settings.set('customThemes', [...(settings.get('customThemes') || []), t]);
         settings.set('theme', t.id);
         settings.set('themeOverrides', {});
+        settings.set('accent', '');
         this.apply();
         return t;
     },

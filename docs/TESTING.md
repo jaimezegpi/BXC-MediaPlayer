@@ -1,4 +1,4 @@
-# Pruebas y estado de verificación — v1.0.0
+# Pruebas y estado de verificación — v1.1.0
 
 **BXC-MediaPlayer — Creado por BXC Jaime A. Zegpi B.**
 
@@ -22,7 +22,19 @@ comportamiento nativo en ejecución queda pendiente de prueba en teléfono.
 | Runtime de plugins | `viz-host.js` ejecutado en Node con canvas simulado y 120 cuadros | ✅ `ready` y dibujo correcto |
 | Layouts | escritorio 1280×800 y móvil 375×812 | ✅ tras corregir desbordes |
 
+### Añadido en 1.1.0
+
+| Área | Cómo | Resultado |
+|---|---|---|
+| Color de acento | navegador, móvil 375×812 | ✅ se aplica sobre el tema, con texto legible encima |
+| Fondo del launcher (interfaz) | navegador con launcher simulado: no instalado, imagen, solo oscurecido, color, vuelta a imagen | ✅ |
+| Copia del fondo en el launcher | navegador con puente simulado, imagen de 5,8 MB por bloques | ✅ bytes completos; no recopia si solo cambia el oscurecido |
+| Widget del launcher | instalado desde el catálogo publicado, con sesión multimedia simulada | ✅ canción, avance y controles |
+
 ## Implementado, pendiente de verificar en dispositivo
+
+- **1.1.0:** notificación y pantalla de bloqueo con botón Detener; lectura real del fondo entre ambas apps
+  (proveedor y comprobación de firma); widget del launcher contra la sesión real.
 
 - Servicio en primer plano, notificación multimedia, pantalla de bloqueo, Bluetooth/auriculares, foco de audio y
   llamadas, pausa al desconectar auriculares, recuperación tras cierre/reinicio.
@@ -39,7 +51,8 @@ comportamiento nativo en ejecución queda pendiente de prueba en teléfono.
 
 1. Instalar `BXC-MediaPlayer.apk`; completar el asistente concediendo audio/video y notificaciones.
 2. Importar: escaneo del dispositivo, una carpeta (SAF) y archivos sueltos. Revisar duración, carátulas y álbumes.
-3. Reproducir un álbum; bloquear pantalla 10 min; usar controles de la notificación y de la pantalla de bloqueo.
+3. Reproducir un álbum; bloquear pantalla 10 min; usar anterior/pausa/siguiente/detener en la notificación y en la
+   pantalla de bloqueo. Detener debe cerrar la notificación; reproducir de nuevo debe recuperar la cola.
 4. Conectar auriculares Bluetooth: play/pausa/siguiente desde el auricular; desconectar → debe pausar.
 5. Recibir una llamada durante la reproducción → pausa y reanuda.
 6. Cerrar la app desde recientes con música sonando → debe seguir; reabrir → mismo estado.
@@ -49,7 +62,9 @@ comportamiento nativo en ejecución queda pendiente de prueba en teléfono.
 10. Ecualizador: activar, preset, bass boost; comprobar cambio audible.
 11. Probar un archivo no soportado → debe mostrar error y saltar.
 12. Instalar el plugin de ejemplo → elegirlo en el visualizador.
-13. Publicar un release v1.0.1 de prueba → *Settings → Actualizaciones* → descargar e instalar.
+13. Con BXC-Minimal 512 1.3.0: abrirlo una vez, elegir *Fondo → BXC-Minimal 512* en el reproductor, cambiar el fondo
+    en el launcher y volver al reproductor → debe actualizarse.
+14. Publicar un release v1.1.1 de prueba → *Settings → Actualizaciones* → descargar e instalar.
 
 ## Limitaciones conocidas (honestas)
 

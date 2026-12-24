@@ -16,6 +16,8 @@ export function render(root) {
     root.append(pageHeader('Settings', 'Configuración'),
         h('div', { class: 'linklist' },
             linkRow('palette', 'Apariencia', 'Temas, colores, tipografía, fondos, efectos', () => router.go('appearance')),
+            linkRow('edit', 'Colores y acento', 'Color de acento, texto, fondo e indicadores', () => router.go('theme-editor')),
+            linkRow('image', 'Fondo', 'Color, imagen, video o el fondo del launcher BXC-Minimal 512', () => router.go('backgrounds')),
             linkRow('play', 'Reproducción', 'Fundidos, velocidad, temporizador, reanudación, video', () => router.go('settings-playback')),
             linkRow('eq', 'Ecualizador y audio', 'Bandas, bass, virtualizador, balance, perfiles', () => router.go('equalizer')),
             linkRow('viz', 'Visualizadores', 'Selección, sensibilidad, latencia', () => router.go('viz-select')),

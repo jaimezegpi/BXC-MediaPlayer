@@ -10,6 +10,7 @@ export const DEFAULTS = {
     onboarded: false,
     theme: 'bxc-minimal',
     themeOverrides: {},
+    accent: '',               // '' = the theme's own accent
     customThemes: [],
     font: 'JetBrains Mono',
     fontScale: 1,
@@ -19,7 +20,7 @@ export const DEFAULTS = {
     glow: 1,
     uiOpacity: 1,
     artGrayscale: true,
-    background: { type: 'theme', color: '#000000', c1: '#000000', c2: '#151515', angle: 160, url: '', name: '', opacity: 1, blur: 0, contrast: 1, saturation: 1, scale: 1, posX: 50, posY: 50, speed: 1, dynamic: 'grid' },
+    background: { type: 'theme', color: '#000000', c1: '#000000', c2: '#151515', angle: 160, url: '', name: '', opacity: 1, blur: 0, contrast: 1, saturation: 1, scale: 1, posX: 50, posY: 50, speed: 1, dynamic: 'grid', launcher: null },
     layout: 'auto',           // auto | compact
     profile: 'balanced',      // eco | balanced | performance | custom
     perf: { fps: 30, vizFps: 30, dpr: 1.5, animations: true, bgAnimated: true, blur: true, waveform: true },

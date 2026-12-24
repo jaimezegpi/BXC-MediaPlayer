@@ -215,7 +215,7 @@ export function buildShell() {
     const ivArtist = h('div', { class: 'v' }), ivAlbum = h('div', { class: 'v' }), ivMood = h('div', { class: 'v' });
     const infoViz = h('canvas');
     info.append(
-        h('div', { class: 'infobar__cell' }, h('span', { html: icon('globe') }), h('div', {}, h('div', { class: 'v' }, 'BXC-MediaPlayer'), h('div', { class: 'k', id: 'appver' }, 'v1.0.0'))),
+        h('div', { class: 'infobar__cell' }, h('span', { html: icon('globe') }), h('div', {}, h('div', { class: 'v' }, 'BXC-MediaPlayer'), h('div', { class: 'k', id: 'appver' }, 'v1.1.0'))),
         h('div', { class: 'infobar__cell' }, h('div', { class: 'k' }, 'Artist'), ivArtist),
         h('div', { class: 'infobar__cell' }, h('div', { class: 'k' }, 'Album'), ivAlbum),
         h('div', { class: 'infobar__cell' }, h('div', { class: 'k' }, 'Genre'), ivMood),

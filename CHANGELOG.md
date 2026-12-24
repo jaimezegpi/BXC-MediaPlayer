@@ -2,6 +2,17 @@
 
 Creado por BXC Jaime A. Zegpi B.
 
+## 1.1.0 — 2026-12-24
+
+- **Corregido:** la notificación multimedia no aparecía (la sesión no estaba registrada en el servicio). Ahora hay
+  controles en la barra de notificaciones y la pantalla de bloqueo: título, artista, carátula, anterior,
+  reproducir/pausar, siguiente y **detener**. Por el mismo motivo el servicio no pasaba a primer plano.
+- **Corregido:** un broadcast externo PAUSE/STOP/SEEK con el servicio detenido ya no lo inicia en vano.
+- Color de acento (10 colores, color libre o el del tema) aplicable sobre cualquier tema, y accesos directos
+  *Colores y acento* y *Fondo* en Configuración.
+- Fondo **BXC-Minimal 512**: usa el fondo del launcher (color, imagen, GIF o video, con su oscurecido y desenfoque)
+  y lo sigue cuando cambia. Requiere BXC-Minimal 512 1.3.0 o superior.
+
 ## 1.0.0 — 2026-12-12
 
 Primera versión.

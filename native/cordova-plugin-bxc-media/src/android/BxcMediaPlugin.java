@@ -281,6 +281,12 @@ public class BxcMediaPlugin extends CordovaPlugin {
                     catch (Exception e) { cb.error(msg(e)); }
                 });
                 return true;
+            case "launcherWallpaper":
+                cordova.getThreadPool().execute(() -> {
+                    try { cb.success(LauncherWallpaper.read(ctx(), a.optLong(0, 0))); }
+                    catch (Exception e) { cb.error(msg(e)); }
+                });
+                return true;
             case "deleteBackground": {
                 String name = a.optString(0).replace("/_bxc_/bg/", "");
                 if (SAFE_NAME.matcher(name).matches()) {

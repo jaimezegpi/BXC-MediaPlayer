@@ -8,7 +8,7 @@
 -->
 <plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
         xmlns:android="http://schemas.android.com/apk/res/android"
-        id="cordova-plugin-bxc-media" version="1.0.0">
+        id="cordova-plugin-bxc-media" version="1.1.0">
     <name>BXC Media</name>
     <description>Native media engine for BXC-MediaPlayer</description>
     <author>BXC Jaime A. Zegpi B.</author>
@@ -42,6 +42,10 @@
                         android:label="Controlar BXC-MediaPlayer"
                         android:description="@string/bxc_perm_control_desc"
                         android:protectionLevel="dangerous"/>
+            <!-- BXC-Minimal 512 launcher: its wallpaper can be used as background -->
+            <queries>
+                <package android:name="com.bxc.minimal512"/>
+            </queries>
         </config-file>
 
         <config-file target="AndroidManifest.xml" parent="/manifest/application/activity[@android:name='MainActivity']">
@@ -150,6 +154,7 @@
         <source-file src="src/android/AudioFx.java" target-dir="src/cl/bxc/mediaplayer/media"/>
         <source-file src="src/android/StateStore.java" target-dir="src/cl/bxc/mediaplayer/media"/>
         <source-file src="src/android/MediaScanner.java" target-dir="src/cl/bxc/mediaplayer/media"/>
+        <source-file src="src/android/LauncherWallpaper.java" target-dir="src/cl/bxc/mediaplayer/media"/>
         <source-file src="src/android/VideoActivity.java" target-dir="src/cl/bxc/mediaplayer/media"/>
         <source-file src="src/android/ControlReceiver.java" target-dir="src/cl/bxc/mediaplayer/media"/>
         <source-file src="src/android/StateProvider.java" target-dir="src/cl/bxc/mediaplayer/media"/>
@@ -174,6 +179,7 @@
         <resource-file src="res/drawable/bxc_ic_pause.xml" target="res/drawable/bxc_ic_pause.xml"/>
         <resource-file src="res/drawable/bxc_ic_play.xml" target="res/drawable/bxc_ic_play.xml"/>
         <resource-file src="res/drawable/bxc_ic_prev.xml" target="res/drawable/bxc_ic_prev.xml"/>
+        <resource-file src="res/drawable/bxc_ic_stop.xml" target="res/drawable/bxc_ic_stop.xml"/>
         <resource-file src="res/drawable/bxc_progress.xml" target="res/drawable/bxc_progress.xml"/>
         <resource-file src="res/drawable/bxc_widget_bg.xml" target="res/drawable/bxc_widget_bg.xml"/>
         <resource-file src="res/drawable/media3_notification_small_icon.xml" target="res/drawable/media3_notification_small_icon.xml"/>
